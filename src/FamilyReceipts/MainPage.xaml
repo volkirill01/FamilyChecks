@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FamilyReceipts.MainPage"
+             Title="Family Receipts">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="28,48" Spacing="20" MaximumWidthRequest="520"
+                             HorizontalOptions="Center" VerticalOptions="Center">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Family Receipts" FontSize="30" FontAttributes="Bold"
+                       SemanticProperties.HeadingLevel="Level1" />
+                <Label Text="Sign in to keep your family receipts together."
+                       FontSize="15" TextColor="Gray" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="AuthPanel" Spacing="14">
+                <Entry x:Name="EmailEntry" Placeholder="Email address" Keyboard="Email"
+                       ReturnType="Next" />
+                <Entry x:Name="PasswordEntry" Placeholder="Password" IsPassword="True"
+                       ReturnType="Next" />
+                <Entry x:Name="ConfirmPasswordEntry" Placeholder="Confirm password"
+                       IsPassword="True" IsVisible="False" ReturnType="Done" />
+
+                <Button x:Name="SubmitButton" Text="Sign in" Clicked="OnSubmitClicked" />
+                <Button x:Name="ModeButton" Text="Create a new account"
+                        Clicked="OnModeButtonClicked" BackgroundColor="Transparent"
+                        TextColor="{AppThemeBinding Light=#355E3B, Dark=#A9D7AF}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="SignedInPanel" IsVisible="False" Spacing="12">
+                <Label Text="You’re signed in as" FontSize="16" />
+                <Label x:Name="SignedInEmailLabel" FontSize="18" FontAttributes="Bold" />
+                <Label Text="Your account is ready. Receipt entry will be added next."
+                       FontSize="14" TextColor="Gray" />
+                <Button Text="Sign out" Clicked="OnSignOutClicked" />
+            </VerticalStackLayout>
+
+            <Label x:Name="StatusLabel" Text="" IsVisible="False" FontSize="14"
+                   TextColor="IndianRed" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
