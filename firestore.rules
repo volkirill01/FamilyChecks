@@ -1,0 +1,137 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function invitePath(code) {
+      return /databases/$(database)/documents/pairingInvites/$(code);
+    }
+
+    function familyPath(familyId) {
+      return /databases/$(database)/documents/families/$(familyId);
+    }
+
+    function hasNoFamily(uid) {
+      let profile = get(userPath(uid)).data;
+      return !('familyId' in profile)
+        || profile.familyId == null
+        || profile.familyId == ''
+        || (profile.familyId is string
+          && !exists(familyPath(profile.familyId)));
+    }
+
+    function validInviteClaim(code, familyId, creatorUid) {
+      let invite = getAfter(invitePath(code)).data;
+      let family = getAfter(familyPath(familyId)).data;
+      return invite.creatorUid == creatorUid
+        && invite.consumedBy == request.auth.uid
+        && invite.familyId == familyId
+        && invite.expiresAt > request.time
+        && family.inviteCode == code
+        && family.createdBy == creatorUid
+        && family.members.size() == 2
+        && family.members.hasAll([creatorUid, request.auth.uid]);
+    }
+
+    function validUserPairingCreate(userId) {
+      let familyId = request.resource.data.familyId;
+      let family = getAfter(familyPath(familyId)).data;
+      return request.resource.data.familyId is string
+        && family.members.hasAll([userId, request.auth.uid])
+        && validInviteClaim(family.inviteCode, familyId, family.createdBy);
+    }
+
+    function validFamilyCreate(familyId) {
+      let data = request.resource.data;
+      let invite = getAfter(invitePath(data.inviteCode)).data;
+      return signedIn()
+        && data.keys().hasOnly(['createdBy', 'members', 'inviteCode', 'createdAt'])
+        && data.createdBy is string
+        && data.createdBy != request.auth.uid
+        && data.members is list
+        && data.members.size() == 2
+        && data.members[0] == data.createdBy
+        && data.members[1] == request.auth.uid
+        && exists(userPath(data.createdBy))
+        && hasNoFamily(data.createdBy)
+        && (
+          (exists(userPath(request.auth.uid)) && hasNoFamily(request.auth.uid))
+          || (!exists(userPath(request.auth.uid))
+            && existsAfter(userPath(request.auth.uid))
+            && getAfter(userPath(request.auth.uid)).data.familyId == familyId)
+        )
+        && invite.creatorUid == data.createdBy
+        && invite.consumedBy == request.auth.uid
+        && invite.familyId == familyId
+        && invite.expiresAt > request.time;
+    }
+
+    function validUserPairingUpdate(userId) {
+      let familyId = request.resource.data.familyId;
+      let family = getAfter(familyPath(familyId)).data;
+      return signedIn()
+        && hasNoFamily(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['familyId'])
+        && family.members.hasAll([userId, request.auth.uid])
+        && validInviteClaim(family.inviteCode, familyId, family.createdBy);
+    }
+
+    match /users/{userId} {
+      allow get: if signedIn() && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['familyId', 'createdAt'])
+        && ((!('familyId' in request.resource.data) || request.resource.data.familyId == null)
+          || validUserPairingCreate(userId));
+      allow update: if validUserPairingUpdate(userId);
+      allow delete: if false;
+    }
+
+    match /pairingInvites/{code} {
+      allow get: if signedIn()
+        && (!exists(invitePath(code))
+          || resource.data.creatorUid == request.auth.uid
+          || ((!('consumedBy' in resource.data) || resource.data.consumedBy == null)
+            && resource.data.expiresAt > request.time));
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['creatorUid', 'createdAt', 'expiresAt', 'consumedBy', 'familyId'])
+        && request.resource.data.creatorUid == request.auth.uid
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(30, 'm')
+        && (!('consumedBy' in request.resource.data) || request.resource.data.consumedBy == null)
+        && (!('familyId' in request.resource.data) || request.resource.data.familyId == null)
+        && exists(userPath(request.auth.uid))
+        && hasNoFamily(request.auth.uid);
+      allow update: if signedIn()
+        && (!('consumedBy' in resource.data) || resource.data.consumedBy == null)
+        && resource.data.expiresAt > request.time
+        && resource.data.creatorUid != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['consumedBy', 'familyId'])
+        && request.resource.data.consumedBy == request.auth.uid
+        && request.resource.data.familyId is string
+        && validInviteClaim(code, request.resource.data.familyId, resource.data.creatorUid);
+      allow delete: if signedIn()
+        && resource.data.creatorUid == request.auth.uid
+        && resource.data.consumedBy == null;
+    }
+
+    match /families/{familyId} {
+      allow get: if signedIn() && request.auth.uid in resource.data.members;
+      allow list: if false;
+      allow create: if validFamilyCreate(familyId);
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

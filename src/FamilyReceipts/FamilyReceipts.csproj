@@ -28,7 +28,7 @@
 		<MauiXamlInflator>SourceGen</MauiXamlInflator>
 
 		<!-- Display name -->
-		<ApplicationTitle>Family Receipts</ApplicationTitle>
+		<ApplicationTitle>Семейные чеки</ApplicationTitle>
 
 		<!-- App Identifier -->
 		<!-- Keep this stable: it is the registered Android/Firebase package ID. -->
