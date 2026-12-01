@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:FamilyReceipts.Controls"
+             x:Class="FamilyReceipts.Controls.PageHeader"
+             x:DataType="ContentPage"
+             HorizontalOptions="Fill">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="0,0,8,0">
+        <Label Text="{Binding Title}" Style="{StaticResource HeaderTitleStyle}" />
+        <Border Grid.Column="1" Style="{StaticResource ThemeSelectorStyle}">
+            <Grid ColumnDefinitions="44,44,44">
+                <controls:ThemeModeButton x:Name="SystemThemeButton" Source="circle_half.png"
+                    Style="{StaticResource ThemeModeButtonStyle}" Clicked="OnSystemThemeClicked"
+                    SemanticProperties.Description="Системная тема" ToolTipProperties.Text="Системная тема" />
+                <controls:ThemeModeButton x:Name="LightThemeButton" Grid.Column="1" Source="sun.png"
+                    Style="{StaticResource ThemeModeButtonStyle}" Clicked="OnLightThemeClicked"
+                    SemanticProperties.Description="Светлая тема" ToolTipProperties.Text="Светлая тема" />
+                <controls:ThemeModeButton x:Name="DarkThemeButton" Grid.Column="2" Source="moon.png"
+                    Style="{StaticResource ThemeModeButtonStyle}" Clicked="OnDarkThemeClicked"
+                    SemanticProperties.Description="Тёмная тема" ToolTipProperties.Text="Тёмная тема" />
+            </Grid>
+        </Border>
+    </Grid>
+</ContentView>

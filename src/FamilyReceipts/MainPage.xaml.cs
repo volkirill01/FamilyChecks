@@ -5,7 +5,7 @@ using Plugin.Firebase.Core.Exceptions;
 
 namespace FamilyReceipts;
 
-public partial class MainPage : ContentPage
+public partial class MainPage : ThemedContentPage
 {
     private bool _isCreatingAccount;
     private bool _isBusy;
@@ -314,9 +314,8 @@ public partial class MainPage : ContentPage
 
     private void SetStatus(string message, bool isSuccess = false)
     {
-        StatusLabel.SetAppThemeColor(Label.TextColorProperty,
-            isSuccess ? Color.FromArgb("#2E7D32") : Colors.IndianRed,
-            isSuccess ? Color.FromArgb("#81C784") : Colors.IndianRed);
+        StatusLabel.Style = (Style)Application.Current!.Resources[
+            isSuccess ? "SuccessStatusLabelStyle" : "ErrorStatusLabelStyle"];
         StatusLabel.Text = message;
         StatusLabel.IsVisible = true;
     }

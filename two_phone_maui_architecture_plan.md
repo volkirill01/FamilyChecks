@@ -1,15 +1,18 @@
-# Two-Phone Android App — Architecture Plan
+# Family Checks — Architecture Plan
 
 **Status:** Initial architecture decision / implementation outline  
-**Goal:** Two Android phones communicate over the internet, share editable data, and receive event notifications without operating a dedicated server or paying for usage.
+**Goal:** Provide a useful fully local single-user app by default, with an optional account and family mode that synchronizes editable data between two Android phones and can notify the other phone, without operating a dedicated server or paying for usage.
 
 ## Requirements
 
-- Two Android phones, possibly on different networks.
+- One person can use the app on one phone without creating an account, connecting to the internet, or using external services.
+- Two Android phones, possibly on different networks, can optionally connect through accounts and share editable family data.
 - .NET MAUI application written in C#.
 - Events arrive preferably immediately; ~30 seconds is acceptable as a target, **not a guaranteed delivery SLA**.
 - Approximately 30 events/day on two days per two weeks; event and sync transfers generally below 2 MB.
-- Database up to ~100 MB locally; both users can edit shared records.
+- Database up to ~100 MB locally; in family mode both users can edit shared records.
+- Local mode stores and operates on device only. Signing in and family pairing are optional and can be started later from Settings.
+- When a local user joins a family, preserve and merge their existing local records with the family's existing records and the other member's data; do not silently replace either dataset.
 - No constant polling. Sync automatically while apps are open; notify the other phone when an app is closed.
 - Notifications may require the user to tap to open the app and process/sync.
 - Events survive offline periods, are retried, and remain pending until acknowledged.
@@ -22,7 +25,7 @@
 | Android app | .NET MAUI, C# | UI, app lifecycle, navigation |
 | Local persistence | SQLite (e.g. sqlite-net-pcl or EF Core SQLite) | Offline-first records, outbox/inbox, sync checkpoints |
 | Cloud data | Firebase Cloud Firestore (Spark/free plan) | Shared documents, durable events, acknowledgments, sync metadata |
-| Authentication | Firebase Authentication | Authenticate the two users/devices |
+| Authentication | Firebase Authentication (optional) | Authenticate users/devices only when enabling family sync |
 | Push delivery | Firebase Cloud Messaging (FCM) | Notify a phone of new events or pending sync |
 | Trusted backend | Cloudflare Workers (Free plan) | Authenticate requests, authorize recipients, send FCM via HTTP v1 |
 | Background work | Android WorkManager (where appropriate) | Best-effort retries/reconciliation; not a 30-second polling loop |
@@ -30,6 +33,41 @@
 | Optional backup | Google Drive (later) | Backups only; not the live shared database |
 
 **Implementation note:** MAUI Firebase integration on Android may require native Android bindings or a maintained third-party library. Verify compatibility with the selected .NET/MAUI version before implementation. Firestore client access may be via supported SDK/bindings or authenticated REST API; REST does not automatically provide SDK offline caching or real-time listeners, so account for this in the implementation choice.
+
+## App modes, onboarding, and navigation
+
+### App modes
+
+- **Local mode:** The app uses the device's SQLite database and has no account requirement. Checks, reports, and settings that do not require sharing remain available offline. No Firebase, Firestore, FCM, Cloudflare Worker, or other external service is contacted in this mode.
+- **Family mode:** A user signs in or creates an account, then creates an invitation or joins a family with an invitation code. The app synchronizes the family's shared records through Firestore and uses the notification flow described below where available.
+- Mode is a property of the local app profile. After the initial choice, opening the app returns to Home; do not ask the user to choose a mode on every launch. A user can opt into family mode later from Settings.
+- The first-run welcome screen offers **«Войти»** and **«Продолжить без входа»**. The latter opens local mode and then Home. If the user chooses sign-in, authenticate and then open Home whether or not the account is paired. An authenticated but unpaired user can use the app locally and find invite/join actions in Settings; only enable family sync after family membership is confirmed. The same sign-in and pairing actions remain available later from Settings.
+- All user-facing app text, including tab labels, accessibility text, errors, and notifications, is in Russian.
+
+### Main tabs
+
+After entering either local or family mode, show four primary tabs. Use the following Russian labels in the app UI:
+
+| Tab | Russian label | Proposed content |
+|---|---|---|
+| Home | **Главная** | A concise overview: spending total for the selected/current period, recent checks, and shortcuts to add a check or open the full list. In family mode, include connection/sync status and the last successful sync; in local mode, omit cloud status. |
+| Checks | **Чеки** | List, create, view, and edit checks. Suggested list details are date, store, total, and author where relevant. A check may contain line items, quantity, price, and notes. Provide date/store filters and an empty state with an add action. Exact fields and category taxonomy remain subject to the record-schema decision. |
+| Reports | **Отчёты** | Spending totals and breakdowns by period, store, and (if categorized) category, with a period selector and comparisons. Reports use the records stored locally and therefore work in local mode; family mode includes the merged shared dataset after sync. |
+| Settings | **Настройки** | Account and mode status, family membership and invite/join actions, manual sync and sync status in family mode, and sign-in/create-account actions in local mode. Include sign-out and app preferences. Explain that signing out should not delete local records. |
+
+The existing sign-in and pairing experience is currently implemented in `MainPage`; treat it as the welcome/account setup flow rather than the long-term Home tab. All content pages must inherit from `ThemedContentPage` and use the shared page template and theme resources.
+
+### Moving from local mode to family mode
+
+1. From Settings, a local user chooses to sign in or create an account, then creates or accepts a family invitation. A user who already signed in can start or finish pairing there as well.
+2. Keep the local SQLite data intact while authentication and pairing happen. A failed sign-in, invite, or network request must leave the user able to continue using local mode.
+3. Once family membership is confirmed, fetch the existing family's records and merge them with the device's local records. Both the joining user's local data and the other member's existing data must survive.
+4. Upload local-only records as new family records, and apply remote-only records locally. Use stable globally unique record IDs and idempotent operations so retrying the merge cannot create duplicates.
+5. For an ID present on both sides, compare versions/change history and apply the defined conflict policy. Do not silently overwrite edits. Preserve a conflict or ask the user when an automatic field-level merge is unsafe.
+6. Keep a migration/merge checkpoint so interrupted transfers resume safely. Mark a local record synchronized only after the remote write is confirmed; retain local data regardless of network failures.
+7. Do not automatically deduplicate two different IDs just because their visible fields look alike. If duplicate checks are suspected, make review/merge a user-directed operation.
+
+The first family merge policy needs to be implemented as a safe initial sync, distinct from ongoing concurrent-edit conflict resolution. Signing out or temporarily losing connectivity must not erase local records. Whether shared family records remain available as a local cached copy after sign-out must be specified in the sign-out behavior before implementation.
 
 ## External services and setup
 
@@ -64,11 +102,13 @@ Verify current free-plan quotas, regional availability, Firebase/Cloudflare poli
 
 ## Suggested local tables
 
-- `Records` — application data, record ID, version, timestamps.
+- `LocalProfiles` — local app profile/mode and creation metadata; usable without authentication.
+- `Records` — checks and related application data, stable record ID, origin/profile, version, timestamps, and optional family/sync metadata.
 - `OutboxEvents` — event ID, recipient, type, payload, created time, upload state, acknowledgment state, retry count.
 - `InboxEvents` — processed event IDs and results for deduplication.
 - `PendingChanges` — record edits awaiting upload, base version, changed fields.
 - `SyncState` — checkpoints, last successful sync, device/user identity.
+- `MergeState` (or equivalent sync metadata) — family merge ID, per-dataset cursor/checkpoint, and completion state so initial merge is resumable and idempotent.
 
 ## Security and reliability rules
 
@@ -83,18 +123,22 @@ Verify current free-plan quotas, regional availability, Firebase/Cloudflare poli
 
 ## Suggested implementation phases
 
-1. **Bootstrap:** MAUI Android project, SQLite schema, Firebase project, sign-in, pair the two users.
-2. **Offline-first data:** Local CRUD, pending change log, conflict/version model.
-3. **Cloud sync:** Firestore document schema, security rules, initial sync, foreground listeners, reconnect reconciliation.
-4. **Event protocol:** Local outbox/inbox, Firestore event records, acknowledgments, deduplication, retries.
-5. **Notifications:** Cloudflare Worker, Firebase token verification, FCM HTTP v1, Android notification permission and tap navigation.
-6. **Hardening:** Offline/online tests, simultaneous edits, duplicate delivery, app termination, stale tokens, security tests, quota monitoring.
+1. **Local foundation and onboarding:** SQLite schema, first-run choice (sign-in or continue without sign-in), persistent local profile, Home and four-tab navigation, local check CRUD, and reports that work offline.
+2. **Optional family setup:** Firebase project, account creation/sign-in, invitation pairing, and Settings entry points. Local app use must not depend on completing this phase.
+3. **Safe initial merge and offline-first data:** Stable record identity, local change log, family initial merge, resumable checkpoints, conflict/version model, and user-visible resolution for unsafe conflicts.
+4. **Cloud sync:** Firestore document schema, security rules, foreground listeners, reconnect reconciliation, and manual sync.
+5. **Event protocol:** Local outbox/inbox, Firestore event records, acknowledgments, deduplication, retries.
+6. **Notifications:** Cloudflare Worker, Firebase token verification, FCM HTTP v1, Android notification permission and tap navigation.
+7. **Hardening:** Local-only operation without network, offline/online transitions, initial merge retries, simultaneous edits, duplicate delivery, app termination, stale tokens, security tests, quota monitoring.
 
 ## Decisions to finalize before coding
 
 - Actual record schema and event types, including whether events trigger mutations or only notifications.
-- Authentication and pairing method for the two users.
-- Conflict resolution policy when both edit the same record offline.
+- Account recovery and pairing method for the two users; the app itself remains usable without either.
+- Exact check/line-item schema and category taxonomy required for reports.
+- Conflict resolution policy when both edit the same record offline, including whether to keep revisions or present a resolution screen.
+- Sign-out behavior for family records cached on the device, and whether users can unlink a family.
+- Whether notifications and shared editing are both required for the first family release.
 - Retention policy for processed events and backups.
 - Firestore SDK/bindings versus REST implementation for MAUI Android.
 - Whether a ~100 MB database represents actual synchronized data or mostly local/cache content; cloud quotas and document modeling depend on this.
@@ -103,4 +147,4 @@ Verify current free-plan quotas, regional availability, Firebase/Cloudflare poli
 
 - Android application/package ID: `com.orgos.familyreceipts`. Keep the MAUI `ApplicationId` unchanged after registering the Android app in Firebase. If it ever must change, register a new Android app entry in Firebase.
 
-**Architecture summary:** `.NET MAUI + SQLite (each phone) ↔ Firestore (shared data and event queue)`, with `Cloudflare Worker → FCM → Android notification` for alerting the other phone. No Google Drive dependency, Firebase Cloud Functions, permanent background listener, or dedicated server.
+**Architecture summary:** Local mode is `.NET MAUI + SQLite` with no account or external-service dependency. Optional family mode adds `Firebase Authentication + Firestore` for paired users' shared records and event queue, with `Cloudflare Worker → FCM → Android notification` for alerting the other phone. Each phone keeps its own SQLite database; initial family setup merges local and existing family data safely. No Google Drive dependency for live data, Firebase Cloud Functions, permanent background listener, or dedicated server.

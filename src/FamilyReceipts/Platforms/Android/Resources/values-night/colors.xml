@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Native counterpart of the dark palette in AppTheme.xaml. -->
+    <color name="colorPrimary">#E8B35E</color>
+    <color name="colorPrimaryDark">#292929</color>
+    <color name="colorAccent">#E8B35E</color>
+    <color name="maui_splash_color">#292929</color>
+</resources>

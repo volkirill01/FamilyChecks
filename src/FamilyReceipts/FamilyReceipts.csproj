@@ -50,13 +50,18 @@
 
 	<ItemGroup>
 		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#E4B363" />
 
 		<!-- Splash Screen -->
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
+		<!-- Native startup runs before XAML: match BackgroundLight in AppTheme.xaml.
+		     Android's values-night/colors.xml supplies BackgroundDark. -->
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#D9D9D9" BaseSize="128,128" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
+		<MauiImage Include="..\..\Resources\Icons\circle-half-svgrepo-com.svg" Link="Resources\Images\circle_half.svg" BaseSize="24,24" />
+		<MauiImage Include="..\..\Resources\Icons\sun-svgrepo-com.svg" Link="Resources\Images\sun.svg" BaseSize="24,24" />
+		<MauiImage Include="..\..\Resources\Icons\moon-svgrepo-com.svg" Link="Resources\Images\moon.svg" BaseSize="24,24" />
 		<MauiImage Update="Resources\Images\dotnet_bot.png" Resize="True" BaseSize="300,185" />
 		
 		<!-- Custom Fonts -->
