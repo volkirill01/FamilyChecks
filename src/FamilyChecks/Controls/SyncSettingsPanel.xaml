@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:FamilyChecks.Controls"
+             x:Class="FamilyChecks.Controls.SyncSettingsPanel">
+    <VerticalStackLayout Padding="24" Spacing="12" MaximumWidthRequest="520" HorizontalOptions="Fill">
+        <Label Text="Синхронизация" FontSize="22" FontAttributes="Bold" />
+        <Label x:Name="Status" Style="{StaticResource SecondaryLabelStyle}" />
+        <Label x:Name="Counts" Style="{StaticResource SecondaryLabelStyle}" />
+        <Label x:Name="LastSync" Style="{StaticResource SecondaryLabelStyle}" />
+        <Button x:Name="SyncButton" Text="Синхронизировать" Clicked="OnSyncClicked" />
+        <Button x:Name="RetryButton" Text="Повторить уведомление" Clicked="OnRetryClicked" Style="{StaticResource SecondaryButtonStyle}" />
+        <Button x:Name="PermissionButton" Text="Включить уведомления" Clicked="OnPermissionClicked" Style="{StaticResource SecondaryButtonStyle}" />
+        <Label Text="Служба уведомлений" FontAttributes="Bold" />
+        <Label Text="Адрес сохраняется только на этом устройстве. Без службы изменения синхронизируются при открытом приложении, но уведомления не отправляются." Style="{StaticResource SecondaryLabelStyle}" />
+        <controls:AppTextField x:Name="Endpoint" Placeholder="Адрес службы уведомлений" Keyboard="Url" />
+        <Button Text="Сохранить адрес" Clicked="OnSaveEndpointClicked" Style="{StaticResource SecondaryButtonStyle}" />
+        <Label x:Name="Message" IsVisible="False" Style="{StaticResource ErrorStatusLabelStyle}" />
+    </VerticalStackLayout>
+</ContentView>

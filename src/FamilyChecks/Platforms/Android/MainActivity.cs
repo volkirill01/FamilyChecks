@@ -2,6 +2,9 @@ using Android.App;
 using Android.Content.PM;
 using Android.OS;
 using AndroidX.Core.View;
+using Android.Content;
+using FamilyChecks.Services;
+using Plugin.Firebase.CloudMessaging;
 
 namespace FamilyChecks;
 
@@ -17,6 +20,21 @@ public class MainActivity : MauiAppCompatActivity
         AndroidThemePreference.Apply(App.GetSavedThemeMode());
         WindowCompat.SetDecorFitsSystemWindows(Window!, false);
         base.OnCreate(savedInstanceState);
+        SupportFragmentManager.RegisterFragmentLifecycleCallbacks(new SystemBarFragmentCallbacks(), true);
+        PushNotifications.Initialize();
+        if (Intent is not null)
+        {
+            FirebaseCloudMessagingImplementation.OnNewIntent(Intent);
+            if (Intent.HasExtra("eventId")) AppServices.Get<SyncRuntime>().OpenProducts();
+        }
+    }
+
+    protected override void OnNewIntent(Intent? intent)
+    {
+        base.OnNewIntent(intent);
+        if (intent is not null) FirebaseCloudMessagingImplementation.OnNewIntent(intent);
+        if (intent?.HasExtra("eventId") == true)
+            AppServices.Get<SyncRuntime>().OpenProducts();
     }
 
     protected override void OnResume()

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<local:ThemedContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                        xmlns:local="clr-namespace:FamilyChecks"
+                        xmlns:controls="clr-namespace:FamilyChecks.Controls"
+                        x:Class="FamilyChecks.Pages.ProductEditorPage" Title="Продукт">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="16">
+            <Label Text="Название продукта" />
+            <controls:AppTextField x:Name="NameEntry" Placeholder="Например, молоко" MaxLength="160" />
+            <controls:AppTextField x:Name="TagsEntry" Placeholder="Теги через запятую" />
+            <Label x:Name="IdLabel" FontSize="11" Style="{StaticResource SecondaryLabelStyle}" LineBreakMode="CharacterWrap" />
+            <controls:IconPreview x:Name="Preview" HorizontalOptions="Center" HeightRequest="80" WidthRequest="80" />
+            <Button x:Name="PickButton" Text="Выбрать иконку" Clicked="OnPickIconClicked" Style="{StaticResource SecondaryButtonStyle}" />
+            <Label x:Name="Status" IsVisible="False" Style="{StaticResource ErrorStatusLabelStyle}" />
+            <Button x:Name="SaveButton" Text="Сохранить" Clicked="OnSaveClicked" />
+            <Button x:Name="DeleteButton" Text="Удалить продукт" Clicked="OnDeleteClicked" IsVisible="False" Style="{StaticResource SecondaryButtonStyle}" />
+            <Button x:Name="CancelButton" Text="Отмена" Clicked="OnCancelClicked" Style="{StaticResource SecondaryButtonStyle}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</local:ThemedContentPage>

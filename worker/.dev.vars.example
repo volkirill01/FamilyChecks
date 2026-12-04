@@ -1,0 +1,6 @@
+SERVICE_ACCOUNT_JSON=<service-account-json>
+FIRESTORE_ORIGIN=<firestore-api-origin>
+FCM_ORIGIN=<fcm-api-origin>
+FIREBASE_JWKS_URL=<firebase-public-jwks-address>
+FIREBASE_ISSUER_BASE=<firebase-token-issuer-base-address>
+GOOGLE_OAUTH_SCOPES=<firestore-and-messaging-oauth-scopes>

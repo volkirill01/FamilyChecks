@@ -8,6 +8,7 @@
     <ControlTemplate x:Key="ThemedPageTemplate">
         <Grid BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
             <ContentPresenter />
+            <controls:QuestionDialog x:Name="SharedQuestionDialog" ZIndex="100" />
         </Grid>
     </ControlTemplate>
 
@@ -135,31 +136,123 @@
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Accent1_VariantLight}, Dark={StaticResource Accent1_VariantDark}}" />
     </Style>
 
-    <Style TargetType="Entry">
-        <Setter Property="FontFamily" Value="OpenSansRegular" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+    <Style TargetType="Button" x:Key="DestructiveButtonStyle" BasedOn="{StaticResource BaseButtonStyle}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+        <Setter Property="TextColor" Value="{StaticResource OnError}" />
+    </Style>
+
+    <Style TargetType="BoxView">
+        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}" />
+    </Style>
+
+    <Style TargetType="Border" x:Key="TextFieldFrameStyle">
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceVariantLight}, Dark={StaticResource SurfaceVariantDark}}" />
-        <Setter Property="MinimumHeightRequest" Value="44" />
-        <Setter Property="MinimumWidthRequest" Value="44" />
+        <Setter Property="Padding" Value="12,2" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
                 <VisualStateGroup x:Name="CommonStates">
                     <VisualState x:Name="Normal" />
-                    <VisualState x:Name="Disabled">
-                        <VisualState.Setters>
-                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextDisabledLight}, Dark={StaticResource TextDisabledDark}}" />
-                            <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource TextDisabledLight}, Dark={StaticResource TextDisabledDark}}" />
-                        </VisualState.Setters>
-                    </VisualState>
+                    <VisualState x:Name="Focused"><VisualState.Setters>
+                        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Accent1Light}, Dark={StaticResource Accent1Dark}}" />
+                    </VisualState.Setters></VisualState>
+                    <VisualState x:Name="Disabled"><VisualState.Setters>
+                        <Setter Property="Opacity" Value="0.6" />
+                    </VisualState.Setters></VisualState>
                 </VisualStateGroup>
             </VisualStateGroupList>
         </Setter>
     </Style>
 
-    <Style TargetType="BoxView">
-        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}" />
+    <Style TargetType="controls:TextFieldEntry" x:Key="TextFieldEntryStyle">
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Transparent}" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+    </Style>
+
+    <Style TargetType="Border" x:Key="CompactTextFieldFrameStyle" BasedOn="{StaticResource TextFieldFrameStyle}">
+        <Setter Property="MinimumHeightRequest" Value="32" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+    </Style>
+    <Style TargetType="controls:TextFieldEntry" x:Key="CompactTextFieldEntryStyle" BasedOn="{StaticResource TextFieldEntryStyle}">
+        <Setter Property="MinimumHeightRequest" Value="28" />
+        <Setter Property="HeightRequest" Value="28" />
+    </Style>
+    <Style TargetType="controls:ThemeModeButton" x:Key="CatalogAddButtonStyle">
+        <Setter Property="HeightRequest" Value="32" />
+        <Setter Property="WidthRequest" Value="32" />
+        <Setter Property="MinimumHeightRequest" Value="32" />
+        <Setter Property="MinimumWidthRequest" Value="32" />
+        <Setter Property="Padding" Value="8" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+        <Setter Property="IconColor" Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+    </Style>
+    <Style TargetType="controls:ThemeModeButton" x:Key="SearchClearButtonStyle">
+        <Setter Property="WidthRequest" Value="24" />
+        <Setter Property="HeightRequest" Value="24" />
+        <Setter Property="MinimumWidthRequest" Value="24" />
+        <Setter Property="MinimumHeightRequest" Value="24" />
+        <Setter Property="Margin" Value="6,0,0,0" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Transparent}" />
+        <Setter Property="IconColor" Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+    </Style>
+    <Style TargetType="Border" x:Key="CatalogItemStyle">
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="MinimumHeightRequest" Value="34" />
+    </Style>
+    <Style TargetType="Border" x:Key="IconTileStyle" BasedOn="{StaticResource CatalogItemStyle}">
+        <Setter Property="Padding" Value="12" />
+    </Style>
+    <Style TargetType="Border" x:Key="TagChipStyle">
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 5" />
+        <Setter Property="Padding" Value="5,2" />
+        <Setter Property="Margin" Value="1,1" />
+    </Style>
+    <Style TargetType="Label" x:Key="TagChipLabelStyle" BasedOn="{StaticResource BaseLabelStyle}">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="MaxLines" Value="1" />
+        <Setter Property="MaximumWidthRequest" Value="130" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+    <Style TargetType="controls:AppScrollBar" x:Key="AppScrollBarStyle">
+        <Setter Property="BarWidth" Value="12" />
+        <Setter Property="Gutter" Value="6" />
+        <Setter Property="WidthRequest" Value="0" />
+        <Setter Property="MinimumWidthRequest" Value="0" />
+    </Style>
+    <Style TargetType="Border" x:Key="ScrollTrackStyle">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ScrollTrackLight}, Dark={StaticResource ScrollTrackDark}}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style TargetType="Border" x:Key="ScrollThumbStyle">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceVariantLight}, Dark={StaticResource SurfaceVariantDark}}" />
+        <Setter Property="WidthRequest" Value="4" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style TargetType="AbsoluteLayout" x:Key="ScrollThumbViewportStyle">
+        <Setter Property="Margin" Value="0,4" />
     </Style>
 
     <Style TargetType="Border">

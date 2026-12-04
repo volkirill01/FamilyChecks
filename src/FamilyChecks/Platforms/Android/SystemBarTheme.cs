@@ -24,6 +24,23 @@ internal static class SystemBarTheme
         Android.Util.Log.Debug("FamilyChecksTheme", $"Applying system bars: {theme}, surface {surface.ToHex()}");
 #endif
 
+        ApplyWindow(window, nativeSurface, isLight);
+        if (MainActivity.Current is { } activity)
+            ApplyModalWindows(activity.SupportFragmentManager, nativeSurface, isLight);
+    }
+
+    private static void ApplyModalWindows(AndroidX.Fragment.App.FragmentManager manager, Android.Graphics.Color surface, bool isLight)
+    {
+        foreach (var fragment in manager.Fragments)
+        {
+            if (fragment is AndroidX.Fragment.App.DialogFragment dialog && dialog.Dialog?.Window is { } window)
+                ApplyWindow(window, surface, isLight);
+            if (fragment.IsAdded) ApplyModalWindows(fragment.ChildFragmentManager, surface, isLight);
+        }
+    }
+
+    private static void ApplyWindow(Android.Views.Window window, Android.Graphics.Color nativeSurface, bool isLight)
+    {
         WindowCompat.SetDecorFitsSystemWindows(window, false);
         window.SetBackgroundDrawable(new Android.Graphics.Drawables.ColorDrawable(nativeSurface));
         window.DecorView.SetBackgroundColor(nativeSurface);

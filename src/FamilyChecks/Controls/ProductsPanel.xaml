@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:FamilyChecks.Controls"
+             xmlns:core="clr-namespace:FamilyChecks.Core;assembly=FamilyChecks.Core"
+             x:Class="FamilyChecks.Controls.ProductsPanel" x:Name="Panel">
+    <Grid RowDefinitions="Auto,*" Padding="10" RowSpacing="4">
+        <Grid ColumnDefinitions="*,32" ColumnSpacing="6">
+            <controls:AppSearchBar x:Name="Search" SearchChanged="OnSearchChanged" />
+            <controls:ThemeModeButton x:Name="AddButton" Grid.Column="1" Source="catalog_plus.png"
+                Style="{StaticResource CatalogAddButtonStyle}" Clicked="OnAddClicked" SemanticProperties.Description="Добавить продукт" />
+        </Grid>
+        <Grid Grid.Row="1" RowDefinitions="Auto,*" ColumnDefinitions="*,Auto" ColumnSpacing="0">
+        <Label x:Name="Status" Grid.ColumnSpan="2" IsVisible="False" Style="{StaticResource ErrorStatusLabelStyle}" />
+        <CollectionView x:Name="ProductsList" Grid.Row="1" SelectionMode="None" VerticalScrollBarVisibility="Never">
+            <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Vertical" ItemSpacing="4" /></CollectionView.ItemsLayout>
+            <CollectionView.EmptyView><Label Text="Продуктов пока нет. Добавьте первый продукт." Margin="0,20" Style="{StaticResource SecondaryLabelStyle}" /></CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="core:Product">
+                    <Border Style="{StaticResource CatalogItemStyle}">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnProductTapped" /></Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="18,*,Auto" ColumnSpacing="6">
+                        <controls:IconPreview Filename="{Binding Icon}" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding Name}" VerticalOptions="Center" MaxLines="2" LineBreakMode="TailTruncation" />
+                        <controls:TagList Grid.Column="2" Tags="{Binding Tags}" MaximumWidthRequest="150" />
+                    </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <CollectionView x:Name="IconsList" Grid.Row="1" IsVisible="False" SelectionMode="None" ItemSizingStrategy="MeasureFirstItem" VerticalScrollBarVisibility="Never" SizeChanged="OnIconsSizeChanged">
+            <CollectionView.ItemsLayout><GridItemsLayout x:Name="IconGridLayout" Orientation="Vertical" Span="4" HorizontalItemSpacing="{x:Static controls:IconTile.Spacing}" VerticalItemSpacing="{x:Static controls:IconTile.Spacing}" /></CollectionView.ItemsLayout>
+            <CollectionView.EmptyView><Label Text="Иконки не найдены. Измените запрос или импортируйте SVG." Style="{StaticResource SecondaryLabelStyle}" /></CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="core:IconDefinition">
+                    <controls:IconTile Filename="{Binding Filename}" SemanticProperties.Description="{Binding Title}" Tapped="OnIconTapped"
+                        HeightRequest="{Binding IconTileSize, Source={x:Reference Panel}, x:DataType=controls:ProductsPanel}" />
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <controls:AppScrollBar x:Name="ScrollBar" Grid.Row="1" Grid.Column="1" ScrollTarget="{x:Reference ProductsList}" />
+        </Grid>
+    </Grid>
+</ContentView>

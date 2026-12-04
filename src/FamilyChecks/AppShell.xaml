@@ -4,7 +4,12 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:FamilyChecks"
-    Title="Семейные чеки">
+    Title="Семейные чеки" FlyoutBehavior="Disabled">
+
+    <ShellContent
+        Title="Семейные чеки"
+        ContentTemplate="{DataTemplate local:WelcomePage}"
+        Route="WelcomePage" />
 
     <ShellContent
         Title="Главная"

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<local:ThemedContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                        xmlns:local="clr-namespace:FamilyChecks"
+                        xmlns:pages="clr-namespace:FamilyChecks.Pages"
+                        xmlns:controls="clr-namespace:FamilyChecks.Controls"
+                        xmlns:core="clr-namespace:FamilyChecks.Core;assembly=FamilyChecks.Core"
+                        x:Class="FamilyChecks.Pages.IconPickerPage" x:Name="Picker" Title="Выбор иконки">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="16" RowSpacing="12">
+        <controls:AppSearchBar x:Name="Search" Placeholder="Название или тег иконки" SearchChanged="OnSearchChanged" />
+        <Label x:Name="Status" Grid.Row="1" IsVisible="False" Style="{StaticResource ErrorStatusLabelStyle}" />
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="0">
+        <CollectionView x:Name="Icons" SelectionMode="None" ItemSizingStrategy="MeasureFirstItem" SizeChanged="OnGridSizeChanged" VerticalScrollBarVisibility="Never">
+            <CollectionView.ItemsLayout><GridItemsLayout x:Name="IconGridLayout" Orientation="Vertical" Span="4" HorizontalItemSpacing="{x:Static controls:IconTile.Spacing}" VerticalItemSpacing="{x:Static controls:IconTile.Spacing}" /></CollectionView.ItemsLayout>
+            <CollectionView.EmptyView><Label Text="Иконки не найдены. Попробуйте другой запрос." Style="{StaticResource SecondaryLabelStyle}" /></CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="core:IconDefinition">
+                    <controls:IconTile Filename="{Binding Filename}" SemanticProperties.Description="{Binding Title}" Tapped="OnIconTapped"
+                        HeightRequest="{Binding IconTileSize, Source={x:Reference Picker}, x:DataType=pages:IconPickerPage}" />
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <controls:AppScrollBar Grid.Column="1" ScrollTarget="{x:Reference Icons}" />
+        </Grid>
+        <Button Grid.Row="3" Text="Отмена" Clicked="OnCancelClicked" Style="{StaticResource SecondaryButtonStyle}" />
+    </Grid>
+</local:ThemedContentPage>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FamilyChecks.Controls.QuestionDialog" IsVisible="False"
+             BackgroundColor="{AppThemeBinding Light={StaticResource DialogOverlayLight}, Dark={StaticResource DialogOverlayDark}}">
+    <Grid Padding="24">
+        <Border Padding="24" StrokeShape="RoundRectangle 16" MaximumWidthRequest="420"
+                HorizontalOptions="Fill" VerticalOptions="Center">
+                <VerticalStackLayout Spacing="16">
+                    <Label x:Name="DialogTitle" FontSize="22" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level1" />
+                    <Label x:Name="DialogMessage" Style="{StaticResource SecondaryLabelStyle}" />
+                    <Grid x:Name="Actions" ColumnSpacing="12" RowSpacing="12">
+                        <Button x:Name="CancelButton" Text="Отмена" Clicked="OnCancelClicked" Style="{StaticResource SecondaryButtonStyle}" />
+                    </Grid>
+                </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentView>

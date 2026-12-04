@@ -123,7 +123,7 @@ Verify current free-plan quotas, regional availability, Firebase/Cloudflare poli
 
 ## Suggested implementation phases
 
-1. **Local foundation and onboarding:** SQLite schema, first-run choice (sign-in or continue without sign-in), persistent local profile, Home and four-tab navigation, local check CRUD, and reports that work offline.
+1. **Local foundation and onboarding:** SQLite schema, first-run choice (sign-in or continue without sign-in), persistent local profile, Home and five-tab navigation, local check CRUD, and reports that work offline.
 2. **Optional family setup:** Firebase project, account creation/sign-in, invitation pairing, and Settings entry points. Local app use must not depend on completing this phase.
 3. **Safe initial merge and offline-first data:** Stable record identity, local change log, family initial merge, resumable checkpoints, conflict/version model, and user-visible resolution for unsafe conflicts.
 4. **Cloud sync:** Firestore document schema, security rules, foreground listeners, reconnect reconciliation, and manual sync.
@@ -146,5 +146,11 @@ Verify current free-plan quotas, regional availability, Firebase/Cloudflare poli
 ## Fixed application identity
 
 - Android application/package ID: `com.orgos.familyreceipts`. Keep the MAUI `ApplicationId` unchanged after registering the Android app in Firebase. If it ever must change, register a new Android app entry in Firebase.
+
+## Product synchronization milestone
+
+Products now have stable UUIDs, names, extension-free icon filenames and one optional `tags` list. Icons also use one `tags` list for all languages. SQLite schema 4 migrates the older split tag arrays and preserves queued operation IDs. Icon metadata stays in SQLite; original SVG revisions stay in private persistent files and restore from family history after reinstall. Product icons are bundled from `Resources/UserIcons`; `Resources/Icons` contains shared UI artwork.
+
+The product/icon editors, native SVG import, tag search, durable outbox/inbox, initial merge, Firestore publication and acknowledgment path are implemented. Conflicts resolve by the latest server-accepted snapshot, including edits versus deletion. Cloudflare Worker dispatch and Android FCM integration are implemented; live push acceptance still requires deploying the Worker with its private credentials and configuring both phones. See `docs/SYNC_SETUP.md` for deployment and testing.
 
 **Architecture summary:** Local mode is `.NET MAUI + SQLite` with no account or external-service dependency. Optional family mode adds `Firebase Authentication + Firestore` for paired users' shared records and event queue, with `Cloudflare Worker → FCM → Android notification` for alerting the other phone. Each phone keeps its own SQLite database; initial family setup merges local and existing family data safely. No Google Drive dependency for live data, Firebase Cloud Functions, permanent background listener, or dedicated server.

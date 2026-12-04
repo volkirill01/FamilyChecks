@@ -6,6 +6,8 @@ namespace FamilyChecks;
 /// </summary>
 public class ThemedContentPage : ContentPage
 {
+    internal Controls.QuestionDialog QuestionDialog => GetTemplateChild("SharedQuestionDialog") as Controls.QuestionDialog
+        ?? throw new InvalidOperationException("Шаблон страницы не содержит общий диалог.");
     public ThemedContentPage()
     {
         SafeAreaEdges = new SafeAreaEdges(SafeAreaRegions.Container);
@@ -24,5 +26,13 @@ public class ThemedContentPage : ContentPage
         // Shell finishes creating and styling its native app bar after Appearing.
         Dispatcher.Dispatch(SystemBarTheme.Apply);
 #endif
+    }
+
+    protected override bool OnBackButtonPressed() => (GetTemplateChild("SharedQuestionDialog") as Controls.QuestionDialog)?.Cancel() == true || base.OnBackButtonPressed();
+
+    protected override void OnDisappearing()
+    {
+        (GetTemplateChild("SharedQuestionDialog") as Controls.QuestionDialog)?.Cancel();
+        base.OnDisappearing();
     }
 }

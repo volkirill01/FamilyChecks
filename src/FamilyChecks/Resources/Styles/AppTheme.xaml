@@ -47,7 +47,26 @@
     <Color x:Key="WarningLight">#FB8C00</Color>
     <Color x:Key="WarningDark">#FF981A</Color>
 
+    <!-- Vertical navigation. Unselected light colors are sampled from the reference. -->
+    <Color x:Key="HomeTabLight">#8AB87C</Color>
+    <Color x:Key="HomeTabDark">#48673F</Color>
+    <Color x:Key="ChecksTabLight">#E39258</Color>
+    <Color x:Key="ChecksTabDark">#8B542E</Color>
+    <Color x:Key="ReportsTabLight">#4AA3F5</Color>
+    <Color x:Key="ReportsTabDark">#275D8D</Color>
+    <Color x:Key="ProductsTabLight">#4ACFB9</Color>
+    <Color x:Key="ProductsTabDark">#286E63</Color>
+    <Color x:Key="IconsTabLight">#E39258</Color>
+    <Color x:Key="IconsTabDark">#8B542E</Color>
+    <Color x:Key="SettingsTabLight">#868686</Color>
+    <Color x:Key="SettingsTabDark">#505050</Color>
+
     <Color x:Key="Transparent">#00000000</Color>
+    <Color x:Key="ScrollTrackLight">#14000000</Color>
+    <Color x:Key="ScrollTrackDark">#08FFFFFF</Color>
+    <Color x:Key="DialogOverlayLight">#66000000</Color>
+    <Color x:Key="DialogOverlayDark">#99000000</Color>
+    <Color x:Key="OnError">#FFFFFF</Color>
     <!-- Gold buttons use the palette's dark text in both themes. -->
     <Color x:Key="OnAccent1">#313638</Color>
 </ResourceDictionary>

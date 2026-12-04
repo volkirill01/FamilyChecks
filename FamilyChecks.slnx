@@ -1,5 +1,7 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/FamilyChecks.Core/FamilyChecks.Core.csproj" />
     <Project Path="src/FamilyChecks/FamilyChecks.csproj" />
   </Folder>
+  <Folder Name="/tests/"><Project Path="tests/FamilyChecks.Core.Tests/FamilyChecks.Core.Tests.csproj" /></Folder>
 </Solution>

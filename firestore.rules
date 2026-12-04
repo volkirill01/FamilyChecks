@@ -5,6 +5,38 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function member(familyId) {
+      return signedIn() && request.auth.uid in get(familyPath(familyId)).data.members;
+    }
+
+    function syncPath(familyId) {
+      return /databases/$(database)/documents/families/$(familyId)/sync/state;
+    }
+
+    function eventPath(familyId, eventId) {
+      return /databases/$(database)/documents/families/$(familyId)/events/$(eventId);
+    }
+
+    function entityPath(familyId, kind, id) {
+      return /databases/$(database)/documents/families/$(familyId)/$(kind)/$(id);
+    }
+
+    function nextSequence(familyId) {
+      return exists(syncPath(familyId)) ? get(syncPath(familyId)).data.sequence + 1 : 1;
+    }
+
+    function validPublication(familyId, kind, id) {
+      let data = request.resource.data;
+      let head = getAfter(syncPath(familyId)).data;
+      let event = getAfter(eventPath(familyId, data.eventId)).data;
+      return member(familyId)
+        && data.authorUid == request.auth.uid
+        && data.sequence == nextSequence(familyId)
+        && head.sequence == data.sequence && head.eventId == data.eventId
+        && event.sequence == data.sequence && event.authorUid == request.auth.uid
+        && event.entityId == id && event.kind == kind;
+    }
+
     function userPath(uid) {
       return /databases/$(database)/documents/users/$(uid);
     }
@@ -128,6 +160,103 @@ service cloud.firestore {
       allow list: if false;
       allow create: if validFamilyCreate(familyId);
       allow update, delete: if false;
+
+      match /products/{productId} {
+        allow read: if member(familyId);
+        allow create, update: if productId.matches('^[a-f0-9]{32}$')
+          && request.resource.data.keys().hasOnly(['id', 'name', 'icon', 'tags', 'deleted', 'sequence', 'eventId', 'authorUid'])
+          && request.resource.data.id == productId
+          && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 160
+          && request.resource.data.icon is string && request.resource.data.icon.matches('^[a-z0-9][a-z0-9_-]{0,159}$')
+          && request.resource.data.deleted is bool
+          && request.resource.data.tags is list && request.resource.data.tags.size() <= 48
+          && validPublication(familyId, 'product', productId)
+          && getAfter(eventPath(familyId, request.resource.data.eventId)).data.name == request.resource.data.name
+          && getAfter(eventPath(familyId, request.resource.data.eventId)).data.icon == request.resource.data.icon
+          && getAfter(eventPath(familyId, request.resource.data.eventId)).data.tags == request.resource.data.tags
+          && getAfter(eventPath(familyId, request.resource.data.eventId)).data.deleted == request.resource.data.deleted;
+        allow delete: if false;
+      }
+
+      match /icons/{filename} {
+        allow read: if member(familyId);
+        allow create, update: if filename.matches('^[a-z0-9][a-z0-9_-]{0,159}$')
+          && request.resource.data.keys().hasOnly(['filename', 'hash', 'tags', 'deleted', 'sequence', 'eventId', 'authorUid'])
+          && request.resource.data.filename == filename
+          && request.resource.data.hash.matches('^[a-f0-9]{64}$')
+          && request.resource.data.deleted is bool
+          && request.resource.data.tags is list && request.resource.data.tags.size() > 0 && request.resource.data.tags.size() <= 48
+          && validPublication(familyId, 'icon', filename)
+          && getAfter(eventPath(familyId, request.resource.data.eventId)).data.hash == request.resource.data.hash
+          && getAfter(eventPath(familyId, request.resource.data.eventId)).data.tags == request.resource.data.tags
+          && getAfter(eventPath(familyId, request.resource.data.eventId)).data.deleted == request.resource.data.deleted
+          && getAfter(/databases/$(database)/documents/families/$(familyId)/iconAssets/$(request.resource.data.hash)).data.hash == request.resource.data.hash;
+        allow delete: if false;
+      }
+
+      match /iconAssets/{hash} {
+        allow read: if member(familyId);
+        allow create: if member(familyId) && hash.matches('^[a-f0-9]{64}$')
+          && request.resource.data.keys().hasOnly(['hash', 'svg']) && request.resource.data.hash == hash
+          && request.resource.data.svg is string && request.resource.data.svg.size() > 0 && request.resource.data.svg.size() <= 524288;
+        allow update, delete: if false;
+      }
+
+      match /sync/{stateId} {
+        allow get: if member(familyId) && stateId == 'state';
+        allow list, delete: if false;
+        allow create, update: if member(familyId) && stateId == 'state'
+          && request.resource.data.keys().hasOnly(['sequence', 'eventId'])
+          && request.resource.data.sequence is int
+          && request.resource.data.sequence == nextSequence(familyId)
+          && request.resource.data.eventId.matches('^[a-f0-9]{32}$')
+          && getAfter(eventPath(familyId, request.resource.data.eventId)).data.sequence == request.resource.data.sequence
+          && getAfter(eventPath(familyId, request.resource.data.eventId)).data.authorUid == request.auth.uid;
+      }
+
+      match /events/{eventId} {
+        allow read: if member(familyId);
+        allow create: if member(familyId) && eventId.matches('^[a-f0-9]{32}$')
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.sequence is int
+          && request.resource.data.sequence == nextSequence(familyId)
+          && request.resource.data.createdAt == request.time
+          && getAfter(syncPath(familyId)).data.sequence == request.resource.data.sequence
+          && getAfter(syncPath(familyId)).data.eventId == eventId
+          && ((request.resource.data.kind == 'product'
+            && request.resource.data.keys().hasOnly(['sequence', 'authorUid', 'kind', 'entityId', 'createdAt', 'name', 'icon', 'tags', 'deleted'])
+            && getAfter(entityPath(familyId, 'products', request.resource.data.entityId)).data.eventId == eventId)
+            || (request.resource.data.kind == 'icon'
+            && request.resource.data.keys().hasOnly(['sequence', 'authorUid', 'kind', 'entityId', 'createdAt', 'hash', 'tags', 'deleted'])
+            && getAfter(entityPath(familyId, 'icons', request.resource.data.entityId)).data.eventId == eventId));
+        allow update, delete: if false;
+      }
+
+      match /acknowledgments/{uid} {
+        allow read: if member(familyId);
+        allow create, update: if member(familyId) && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['sequence', 'updatedAt'])
+          && request.resource.data.sequence is int && request.resource.data.sequence > 0
+          && request.resource.data.sequence <= get(syncPath(familyId)).data.sequence
+          && (!exists(/databases/$(database)/documents/families/$(familyId)/acknowledgments/$(uid))
+            || request.resource.data.sequence >= resource.data.sequence)
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if false;
+      }
+
+      match /devices/{installationId} {
+        allow get: if member(familyId) && resource.data.uid == request.auth.uid;
+        allow list: if false;
+        allow create: if member(familyId) && request.resource.data.uid == request.auth.uid && validDevice();
+        allow update: if member(familyId) && resource.data.uid == request.auth.uid
+          && request.resource.data.uid == request.auth.uid && validDevice();
+        allow delete: if member(familyId) && resource.data.uid == request.auth.uid;
+        function validDevice() {
+          return request.resource.data.keys().hasOnly(['uid', 'token', 'enabled', 'updatedAt'])
+            && request.resource.data.token is string && request.resource.data.token.size() > 0 && request.resource.data.token.size() <= 4096
+            && request.resource.data.enabled is bool && request.resource.data.updatedAt == request.time;
+        }
+      }
     }
 
     match /{document=**} {

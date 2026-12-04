@@ -1,0 +1,10 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "iconAssets", "fieldPath": "svg", "indexes": [] },
+    { "collectionGroup": "icons", "fieldPath": "tags", "indexes": [] },
+    { "collectionGroup": "products", "fieldPath": "tags", "indexes": [] },
+    { "collectionGroup": "events", "fieldPath": "tags", "indexes": [] },
+    { "collectionGroup": "devices", "fieldPath": "token", "indexes": [] }
+  ]
+}

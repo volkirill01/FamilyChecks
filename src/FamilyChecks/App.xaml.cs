@@ -49,6 +49,17 @@ public partial class App : Application
 
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
-		return new Window(new AppShell());
+		var window = new Window(new AppShell());
+		window.Stopped += (_, _) => Services.AppServices.Get<Services.SyncRuntime>().SetForeground(false);
+		window.Resumed += async (_, _) =>
+		{
+			var runtime = Services.AppServices.Get<Services.SyncRuntime>();
+			runtime.SetForeground(true);
+			await runtime.RefreshSessionAsync();
+#if ANDROID
+			await Services.PushNotifications.RegisterAsync(false);
+#endif
+		};
+		return window;
 	}
 }

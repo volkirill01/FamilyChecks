@@ -1,0 +1,4 @@
+name = "familychecks-notifications"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+# Environment-specific values are supplied through Worker secrets, never this file.

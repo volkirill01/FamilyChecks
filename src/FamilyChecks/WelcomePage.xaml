@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<local:ThemedContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                        xmlns:local="clr-namespace:FamilyChecks"
+                        xmlns:controls="clr-namespace:FamilyChecks.Controls"
+                        x:Class="FamilyChecks.WelcomePage"
+                        Title="Семейные чеки">
+    <ScrollView>
+        <VerticalStackLayout MaximumWidthRequest="520" HorizontalOptions="Center"
+                             VerticalOptions="Center" Padding="24,32" Spacing="20">
+            <Label Text="Семейные чеки" FontSize="30" FontAttributes="Bold"
+                   SemanticProperties.HeadingLevel="Level1" />
+            <Label Text="Пользуйтесь приложением без аккаунта или войдите, чтобы подключить семейный доступ."
+                   Style="{StaticResource SecondaryLabelStyle}" />
+            <Button x:Name="SignInButton" Text="Войти" Clicked="OnSignInClicked" />
+            <controls:AccountPanel x:Name="Account" IsWelcome="True" IsVisible="False"
+                                   BusyChanged="OnAccountBusyChanged"
+                                   AuthenticationCompleted="OnAuthenticationCompleted" />
+            <Button x:Name="ContinueButton" Text="Продолжить без входа"
+                    Clicked="OnContinueClicked" Style="{StaticResource SecondaryButtonStyle}" />
+            <Label Text="Войти и подключить семью можно позже в настройках."
+                   Style="{StaticResource SecondaryLabelStyle}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</local:ThemedContentPage>

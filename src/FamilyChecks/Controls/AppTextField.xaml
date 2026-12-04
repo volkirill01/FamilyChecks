@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:FamilyChecks.Controls"
+             x:Class="FamilyChecks.Controls.AppTextField" x:Name="Field">
+    <Border x:Name="FieldBorder" Style="{StaticResource TextFieldFrameStyle}">
+        <Grid x:Name="EditorGrid" ColumnDefinitions="Auto,*,Auto">
+            <controls:ThemedImage x:Name="LeadingImage" IsVisible="False" InputTransparent="True"
+                Source="{Binding LeadingIcon, Source={x:Reference Field}}" HeightRequest="14" WidthRequest="14" VerticalOptions="Center"
+                IconColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+        <controls:TextFieldEntry x:Name="Editor" Grid.Column="1" Style="{StaticResource TextFieldEntryStyle}"
+            Text="{Binding Text, Source={x:Reference Field}, Mode=TwoWay}"
+            Placeholder="{Binding Placeholder, Source={x:Reference Field}}"
+            Keyboard="{Binding Keyboard, Source={x:Reference Field}}"
+            IsPassword="{Binding IsPassword, Source={x:Reference Field}}"
+            IsReadOnly="{Binding IsReadOnly, Source={x:Reference Field}}"
+            MaxLength="{Binding MaxLength, Source={x:Reference Field}}"
+            ReturnType="{Binding ReturnType, Source={x:Reference Field}}"
+            TextChanged="OnTextChanged" Focused="OnFocusChanged" Unfocused="OnFocusChanged" Completed="OnCompleted" />
+            <controls:ThemeModeButton x:Name="ClearButton" Grid.Column="2" Source="catalog_clear.png" IsVisible="False"
+                Style="{StaticResource SearchClearButtonStyle}" Clicked="OnClearClicked" SemanticProperties.Description="Очистить поиск" />
+        </Grid>
+    </Border>
+</ContentView>

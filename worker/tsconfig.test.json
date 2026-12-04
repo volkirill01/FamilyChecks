@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["@cloudflare/workers-types", "node"], "noEmit": false, "outDir": "test-dist" },
+  "include": ["src/**/*.ts", "test/**/*.ts"]
+}
